@@ -324,7 +324,7 @@ function addMoveGrip(card,p,field,headings){
     clearDrop(board);
     if(target) changePosition(p,field,targetPosition(field,target.dataset.position));
   };
-  card.onlostpointercapture=finishDrag;
+  card.onlostpointercapture=event=>{if(event.target===card) finishDrag(event);};
   card.append(grip);
 }
 
