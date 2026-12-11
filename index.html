@@ -44,7 +44,7 @@ dialog{background:#fbfbf8;color:var(--ink);padding:0;border:1px solid var(--line
 .cabinet-summary{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cabinet-summary button{min-height:42px;border-radius:8px;text-align:left}.cabinet-summary small{margin-left:5px;font-weight:650}
 .cabinet-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}.cabinet-column{background:#f1f3eb;padding:12px;border-radius:12px;min-width:0}.cabinet-column h3{margin:0 0 8px;font:400 22px/1.1 var(--serif)}.cabinet-column h3 small{font:500 13px var(--sans);color:var(--muted)}
 .cabinet-card{padding:9px;margin:6px 0;border-radius:8px;background:#fff}.cabinet-card button[data-model]{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;width:100%;text-align:left;padding:0}.cabinet-card img{width:46px;height:53px;object-fit:contain;background:var(--fog);border-radius:5px}.cabinet-card b,.cabinet-card small{display:block}.cabinet-card b{font-weight:600;font-size:13px}.cabinet-card small{color:var(--muted);font-size:11px}
-.cabinet-card form{display:flex;gap:5px;margin:7px 0 0}.cabinet-card form select{flex:1;min-width:0}.cabinet-card form button{white-space:nowrap;min-height:38px}.cabinet-card form button:disabled{opacity:.55}.cabinet-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cabinet-actions p{margin:0}
+.cabinet-card .cabinet-edit{display:flex;gap:5px;margin:7px 0 0}.cabinet-card .cabinet-edit select{flex:1;min-width:0}.cabinet-card .cabinet-edit button{white-space:nowrap;min-height:38px}.cabinet-card .cabinet-edit button:disabled{opacity:.55}.cabinet-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cabinet-actions p{margin:0}
 @media(max-width:900px){.cabinet-columns{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
@@ -269,8 +269,9 @@ function renderCabinets() {
       link.innerHTML='<img loading="lazy" src="'+esc(p.front)+'" alt=""><span><b>'+esc(p.name)+'</b><small>'+esc(p.id)+' · '+esc(stageLabel(p))+'</small></span>';
       card.append(link);
       if(offlineEditor || sharedCabinetEditing){
-        const form=document.createElement('form');
-        form.innerHTML='<select aria-label="Кабинет модели '+esc(p.id)+'"></select><button class="secondary" type="submit" disabled>Сохранить</button>';
+        const form=document.createElement('div');
+        form.className='cabinet-edit';
+        form.innerHTML='<select aria-label="Кабинет модели '+esc(p.id)+'"></select><button class="secondary" type="button" disabled>Сохранить</button>';
         const selector=form.querySelector('select');
         const submit=form.querySelector('button');
         for(const [value,name] of groups) selector.add(new Option(name,value));
@@ -283,8 +284,7 @@ function renderCabinets() {
           submit.disabled=!!savingCabinet || selector.value===id;
           feedback.textContent='';
         };
-        form.onsubmit=event=>{
-          event.preventDefault();
+        submit.onclick=()=>{
           const cabinet=selector.value || null;
           if(savingCabinet || cabinet===cabinetOf(p)) return;
           if(offlineEditor){
