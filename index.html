@@ -39,20 +39,37 @@ dialog{background:#fbfbf8;color:var(--ink);padding:0;border:1px solid var(--line
 .edit-result{margin:0;flex-basis:100%}.edit-result:empty{display:none}.edit-result[data-error]{color:#8e3828}
 @media(max-width:600px){.road-edit label{flex:1 1 155px}.road-edit button{justify-self:start}}
 @media print{.road-edit,.edit-action{display:none}}
+.cabinet-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
+.cabinet-tools select,.cabinet-tools input{min-height:36px}.cabinet-tools .search{flex:1;min-width:170px}.cabinet-tools .search input{width:100%}
+.cabinet-summary{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cabinet-summary button{min-height:42px;border-radius:8px;text-align:left}.cabinet-summary small{margin-left:5px;font-weight:650}
+.cabinet-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}.cabinet-column{background:#f1f3eb;padding:12px;border-radius:12px;min-width:0}.cabinet-column h3{margin:0 0 8px;font:400 22px/1.1 var(--serif)}.cabinet-column h3 small{font:500 13px var(--sans);color:var(--muted)}
+.cabinet-card{padding:9px;margin:6px 0;border-radius:8px;background:#fff}.cabinet-card button[data-model]{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;width:100%;text-align:left;padding:0}.cabinet-card img{width:46px;height:53px;object-fit:contain;background:var(--fog);border-radius:5px}.cabinet-card b,.cabinet-card small{display:block}.cabinet-card b{font-weight:600;font-size:13px}.cabinet-card small{color:var(--muted);font-size:11px}
+.cabinet-card form{display:flex;gap:5px;margin:7px 0 0}.cabinet-card form select{flex:1;min-width:0}.cabinet-card form button{white-space:nowrap;min-height:38px}.cabinet-card form button:disabled{opacity:.55}.cabinet-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cabinet-actions p{margin:0}
+@media(max-width:900px){.cabinet-columns{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
-<header><div class="frame top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Подбор товара</div><nav class="site-nav" aria-label="Разделы коллекции"><button id="navModels" aria-current="page">Изделия</button><button id="navRoadmap">Дорожная карта</button><button id="navFabrics">Ткани</button><button id="navShoot">Съёмка</button></nav></div></header>
+<header><div class="frame top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Подбор товара</div><nav class="site-nav" aria-label="Разделы коллекции"><button id="navModels" aria-current="page">Изделия</button><button id="navRoadmap">Дорожная карта</button><button id="navCabinets">Кабинеты</button><button id="navFabrics">Ткани</button><button id="navShoot">Съёмка</button></nav></div></header>
 <main class="frame"><section class="hero" aria-labelledby="season"><div class="hero-copy"><div class="kicker">Коллекция верхней одежды</div><h1 id="season">Весна 2027</h1><p id="seasonMeta"></p><p class="road-source" data-road-source></p><div class="hero-actions"><button class="solid" id="rework">Модели на доработку <span aria-hidden="true">↗</span></button></div></div><div class="feature" id="feature" aria-label="Две прошлогодние модели на доработку"></div></section>
 <section class="content" id="models"><h2 class="section-title">Изделия</h2><div class="toolbar"><div class="chips" id="cats" aria-label="Категории изделий"></div><div class="tools"><label class="search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.6"/><path d="M12.5 12.5 18 18"/></svg><input id="query" type="search" placeholder="Название или артикул" aria-label="Найти по названию или артикулу"></label><select id="stage" aria-label="Этап разработки"><option value="">Все этапы</option></select><select id="cabinet" aria-label="Кабинет модели"><option value="">Все кабинеты</option></select></div></div><p class="result" id="count" aria-live="polite"></p><div class="grid" id="grid"></div><div class="empty" id="noProducts" hidden><h3 id="emptyTitle"></h3><p id="emptyText"></p><button class="secondary" id="reset">Все изделия</button></div></section>
 <section class="content" id="roadmap" hidden>
 <h2 class="section-title">Дорожная карта</h2><p class="road-source" data-road-source></p>
-<div id="roadEditLink" class="edit-action"></div>
+<div class="edit-action"><button class="action" type="button" id="roadToCabinets">Распределение по кабинетам ↗</button><div id="roadEditLink" class="edit-action"></div></div>
 <div class="road-filters">
 <label>Кабинет<select id="roadCabinet"><option value="">Все кабинеты</option></select></label>
 <label>Этап разработки<select id="roadStage"><option value="">Все этапы</option></select></label>
 </div>
 <p class="result" id="roadCount" aria-live="polite"></p><div id="roadRows"></div>
 <div class="empty" id="roadEmpty" hidden><h3>Моделей пока нет</h3><button class="secondary" id="roadReset">Сбросить фильтры</button></div>
+</section>
+<section class="content" id="cabinets" hidden aria-labelledby="cabinetTitle">
+<h2 class="section-title" id="cabinetTitle">Распределение по кабинетам</h2>
+<p class="road-source" data-road-source></p>
+<div class="cabinet-actions" id="cabinetActions"><a class="action" href="https://panel.pankster.ru/assortment-development/jackets/spring-2027?view=cabinets" target="_blank" rel="noopener noreferrer">Распределить в общей панели ↗</a></div>
+<div class="cabinet-summary" id="cabinetSummary" aria-label="Группы кабинетов"></div>
+<div class="cabinet-tools"><label class="search"><input type="search" id="cabinetQuery" aria-label="Найти модель для распределения" placeholder="Название или номер модели"></label><select id="cabinetCategory" aria-label="Категория для распределения"><option value="">Все категории</option><option value="jackets">Куртки</option><option value="windbreakers">Ветровки</option><option value="trenches">Тренчи</option></select></div>
+<p class="result" id="cabinetMatches" aria-live="polite"></p>
+<p class="result" id="cabinetFeedback" role="status" aria-live="polite" tabindex="-1"></p>
+<div id="cabinetColumns" class="cabinet-columns"></div>
 </section>
 <section class="content fabrics" id="fabrics" hidden><h2 class="section-title">Ткани коллекции</h2><div class="toolbar"><div class="chips" aria-label="Группы тканей"><button class="chip" id="fabricAll" aria-pressed="true">Все материалы</button><button class="chip" id="used" aria-pressed="false">Палитра коллекции</button><button class="chip" id="new" aria-pressed="false">Образцы со съёмки</button></div></div><div id="fabricBody"></div></section>
 <section class="content" id="shoot" hidden><h2 class="section-title">История съёмки</h2><p class="gallery-intro" id="shootIntro"></p><div class="history-tools"><select id="photoKind" aria-label="Что показано на снимке"><option value="">Все кадры</option><option value="garment">Изделия</option><option value="fabric">Ткани и карты</option></select><select id="photoModel" aria-label="Серия модели"><option value="">Все серии</option></select><label class="search"><input type="search" id="photoSearch" aria-label="Поиск фотографий" placeholder="Кадр, модель или материал"></label></div><p id="photoCount" class="result" aria-live="polite"></p><div id="archiveGrid" class="photo-grid"></div><div class="more-row"><button id="morePhotos" class="secondary" hidden>Показать ещё</button></div></section>
@@ -77,6 +94,10 @@ const findModel=id=>products.find(p=>p.id===id);
 const normalize=s=>s.toLowerCase().replace(/ё/g,'е').replace(/^(m|м)\s*[-–—]?\s*(?=\d)/,'').replace(/[-–—]/g,' ').trim();
 const stageNames = new Map(roadmap.stages.map(s => [s.id,s.label]));
 const cabinetNames = new Map(roadmap.cabinets.map(c => [c.id,c.label]));
+const cabinetGroups = new Map([['','Не распределено'],...cabinetNames]);
+let sharedCabinetEditing = false;
+let savingCabinet = null;
+let cabinetFilter = null;
 const positions = new Map(Object.entries(roadmap.models));
 const offlineEditor = window.parent===window && location.protocol==='file:';
 const storagePrefix = 'spring-2027:roadmap:v1:';
@@ -97,6 +118,15 @@ function readLocalPosition(id) {
   if(stageNames.has(saved?.stage)) current.stage=saved.stage;
   if(saved?.cabinet===null || cabinetNames.has(saved?.cabinet)) current.cabinet=saved.cabinet;
   return current;
+}
+function writeLocalPosition(id,current) {
+  const base=roadmap.models[id];
+  const patch={};
+  if(current.stage!==base.stage) patch.stage=current.stage;
+  if(current.cabinet!==base.cabinet) patch.cabinet=current.cabinet;
+  if(Object.keys(patch).length) localStorage.setItem(storagePrefix+id,JSON.stringify(patch));
+  else localStorage.removeItem(storagePrefix+id);
+  applyPositions({[id]:current});
 }
 function sharedEditLink(p) {
   const url=sharedEditor+(p?'&model='+encodeURIComponent(num(p.id)):'');
@@ -145,13 +175,7 @@ function attachRoadEditor(p) {
       const current=readLocalPosition(p.id);
       if(stage.value!==previous.stage) current.stage=stage.value;
       if((cabinet.value || null)!==previous.cabinet) current.cabinet=cabinet.value || null;
-      const base=roadmap.models[p.id];
-      const patch={};
-      if(current.stage!==base.stage) patch.stage=current.stage;
-      if(current.cabinet!==base.cabinet) patch.cabinet=current.cabinet;
-      if(Object.keys(patch).length) localStorage.setItem(storagePrefix+p.id,JSON.stringify(patch));
-      else localStorage.removeItem(storagePrefix+p.id);
-      applyPositions({[p.id]:current});
+      writeLocalPosition(p.id,current);
       previous=current;
       stage.value=current.stage;
       cabinet.value=current.cabinet || '';
@@ -214,10 +238,77 @@ function showProducts(){
  for(const p of matches){const b=document.createElement('button');b.className='card';buttonModel(b,p);const badge=stageOf(p)==='selection'?'':'<span class="status '+(stageOf(p)==='rework'?'red':'')+'">'+esc(stageLabel(p))+'</span>';b.innerHTML='<span class="shot"><img decoding="async" loading="lazy" src="'+esc(p.front)+'" alt="">'+badge+'</span><small>'+esc(p.id)+' · '+individual[p.category]+'</small><h3>'+esc(p.name)+'</h3>';$('grid').appendChild(b)}
  $('noProducts').hidden=!!matches.length;const trench=category==='trenches'&&!products.some(p=>p.category==='trenches');$('emptyTitle').textContent=trench?'Тренчи':'Изделия не найдены';$('emptyText').textContent=trench?'Модели для этого раздела ожидаются.':'Попробуйте другое название, артикул, этап или кабинет.';
 }
+function renderCabinets() {
+  const feedback=$('cabinetFeedback');
+  const query=normalize($('cabinetQuery').value);
+  const category=$('cabinetCategory').value;
+  const matches=products.filter(p=>(!category || p.category===category)&&(!query || [p.id,p.name,p.wb,p.reference].some(v=>v&&normalize(v).includes(query))));
+  const groups=[...cabinetGroups];
+  $('cabinetActions').hidden=window.parent!==window;
+  $('cabinetSummary').innerHTML=groups.map(([id,label])=>{
+    const count=products.filter(p=>(cabinetOf(p) || '')===id).length;
+    return '<button class="chip" type="button" data-cabinet-group="'+esc(id)+'" aria-pressed="'+(cabinetFilter===id)+'">'+esc(label)+' <small>'+count+'</small></button>';
+  }).join('');
+  $('cabinetMatches').textContent=matches.length+' из '+products.length+' моделей'+(cabinetFilter!==null?' · '+cabinetGroups.get(cabinetFilter):'');
+  $('cabinetColumns').replaceChildren();
+  for(const [id,label] of groups){
+    const models=matches.filter(p=>(cabinetOf(p) || '')===id);
+    const column=document.createElement('section');
+    column.className='cabinet-column';
+    column.hidden=cabinetFilter!==null && cabinetFilter!==id;
+    column.innerHTML='<h3>'+esc(label)+' <small>'+models.length+'</small></h3>';
+    if(!models.length) column.insertAdjacentHTML('beforeend','<p class="result">'+(query || category?'Подходящих моделей нет':'Моделей пока нет')+'</p>');
+    for(const p of models){
+      const card=document.createElement('article');
+      card.className='cabinet-card';
+      const link=document.createElement('button');
+      link.type='button';
+      buttonModel(link,p);
+      link.innerHTML='<img loading="lazy" src="'+esc(p.front)+'" alt=""><span><b>'+esc(p.name)+'</b><small>'+esc(p.id)+' · '+esc(stageLabel(p))+'</small></span>';
+      card.append(link);
+      if(offlineEditor || sharedCabinetEditing){
+        const form=document.createElement('form');
+        form.innerHTML='<select aria-label="Кабинет модели '+esc(p.id)+'"></select><button class="secondary" type="submit" disabled>Сохранить</button>';
+        const selector=form.querySelector('select');
+        const submit=form.querySelector('button');
+        for(const [value,name] of groups) selector.add(new Option(name,value));
+        selector.value=id;
+        selector.disabled=!!savingCabinet;
+        selector.onchange=()=>{submit.disabled=!!savingCabinet || selector.value===id;feedback.textContent=''};
+        form.onsubmit=event=>{
+          event.preventDefault();
+          const cabinet=selector.value || null;
+          if(savingCabinet || cabinet===cabinetOf(p)) return;
+          if(offlineEditor){
+            try {
+              writeLocalPosition(p.id,{...readLocalPosition(p.id),cabinet});
+              showCabinetResult(p.id+' · '+cabinetLabel(p)+' · сохранено в этом браузере');
+            } catch { showCabinetResult('Браузер не сохранил назначение. Откройте редактор в панели.'); }
+            return;
+          }
+          if(!postPanelModel('spring-2027:assign-cabinet',p,{before:cabinetOf(p),cabinet})){
+            showCabinetResult('Редактор панели недоступен. Обновите страницу.');
+            return;
+          }
+          savingCabinet=p.id;
+          showCabinetResult('Сохраняем назначение '+p.id+'…');
+          renderCabinets();
+        };
+        card.append(form);
+      }
+      column.append(card);
+    }
+    $('cabinetColumns').append(column);
+  }
+}
+function showCabinetResult(message) {
+  $('cabinetFeedback').textContent=message;
+  if(section==='cabinets') $('cabinetFeedback').focus({preventScroll:true});
+}
 function openSection(key,scroll=false){
- section=key;$('roadmap').hidden=key!=='roadmap';$('models').hidden=key!=='models';$('fabrics').hidden=key!=='fabrics';$('shoot').hidden=key!=='shoot';
- for(const [id,val] of [['navModels','models'],['navRoadmap','roadmap'],['navFabrics','fabrics'],['navShoot','shoot']]){if(val===key)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
- if(key==='roadmap')showRoadmap();if(key==='fabrics')renderFabric();if(key==='shoot')renderArchive();if(scroll)$(key).scrollIntoView({block:'start'});
+ section=key;$('cabinets').hidden=key!=='cabinets';$('roadmap').hidden=key!=='roadmap';$('models').hidden=key!=='models';$('fabrics').hidden=key!=='fabrics';$('shoot').hidden=key!=='shoot';
+ for(const [id,val] of [['navModels','models'],['navRoadmap','roadmap'],['navCabinets','cabinets'],['navFabrics','fabrics'],['navShoot','shoot']]){if(val===key)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+ if(key==='cabinets')renderCabinets();if(key==='roadmap')showRoadmap();if(key==='fabrics')renderFabric();if(key==='shoot')renderArchive();if(scroll)$(key).scrollIntoView({block:'start'});
 }
 function renderFabric(){
  $('fabricAll').setAttribute('aria-pressed',String(fabricGroup==='all'));$('used').setAttribute('aria-pressed',String(fabricGroup==='used'));$('new').setAttribute('aria-pressed',String(fabricGroup==='new'));
@@ -232,11 +323,11 @@ function renderFabric(){
    }
  }
 }
-function postPanelModel(type,p){
+function postPanelModel(type,p,fields={}){
   if(window.parent===window) return;
   try {
     const origin=document.referrer?new URL(document.referrer).origin:'https://panel.pankster.ru';
-    if(isPanelOrigin(origin)) window.parent.postMessage({type,model:p.id},origin);
+    if(isPanelOrigin(origin)){window.parent.postMessage({type,model:p.id,...fields},origin);return true;}
   } catch {}
 }
 function showPassport(p){
@@ -274,13 +365,23 @@ function showPassport(p){
  $('printModel').onclick=()=>window.print();if(!$('passport').open){$('passport').showModal();document.body.classList.add('printing');$('close').focus()}$('passport').scrollTop=0;
 }
 function closeVisual(){if($('passport').open)$('passport').close();document.body.classList.remove('printing');if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null}
-function applyHash(scroll=false){const h=location.hash;const p=h.startsWith('#model-')?products.find(x=>num(x.id)===h.slice(7)):null;if(p){showPassport(p);return}closeVisual();openSection(h==='#fabrics'?'fabrics':h==='#shoot'?'shoot':h==='#roadmap'?'roadmap':'models',scroll)}
+function applyHash(scroll=false){const h=location.hash;const p=h.startsWith('#model-')?products.find(x=>num(x.id)===h.slice(7)):null;if(p){showPassport(p);return}closeVisual();openSection(h==='#fabrics'?'fabrics':h==='#shoot'?'shoot':h==='#roadmap'?'roadmap':h==='#cabinets'?'cabinets':'models',scroll)}
 function closePassport(){location.replace(modelBackHash||'#models');applyHash()}
 document.addEventListener('click',event=>{const b=event.target.closest('[data-model]');if(!b)return;const p=findModel(b.dataset.model);if(!p)return;opener=b;modelBackHash='#'+section;location.hash='model-'+num(p.id)});
 $('passport').addEventListener('cancel',e=>{e.preventDefault();closePassport()});$('passport').onclick=e=>{if(e.target===$('passport')){const r=$('passport').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePassport()}};$('close').onclick=closePassport;
 function nav(key){if(location.hash!=='#'+key)location.hash=key;else openSection(key,true)}
 $('navRoadmap').onclick=()=>nav('roadmap');$('navModels').onclick=()=>nav('models');$('navFabrics').onclick=()=>nav('fabrics');$('navShoot').onclick=()=>nav('shoot');
 $('fabricAll').onclick=()=>{fabricGroup='all';renderFabric()};$('used').onclick=()=>{fabricGroup='used';renderFabric()};$('new').onclick=()=>{fabricGroup='new';renderFabric()};
+$('navCabinets').onclick=$('roadToCabinets').onclick=()=>nav('cabinets');
+$('cabinetQuery').oninput=$('cabinetCategory').onchange=renderCabinets;
+$('cabinetSummary').onclick=event=>{
+  const button=event.target.closest('[data-cabinet-group]');
+  if(!button) return;
+  const group=button.dataset.cabinetGroup;
+  cabinetFilter=cabinetFilter===group?null:group;
+  renderCabinets();
+  [...$('cabinetSummary').children].find(item=>item.dataset.cabinetGroup===group)?.focus();
+};
 $('roadCabinet').onchange=showRoadmap;
 $('roadStage').onchange=showRoadmap;
 $('roadReset').onclick=()=>{$('roadCabinet').value='';$('roadStage').value='';showRoadmap()};
@@ -320,11 +421,12 @@ function applyPositions(incoming) {
   const previousModel=previousFocus?.closest('[data-model]')?.dataset.model;
   const openerModel=opener?.dataset.model;
   const categoryFocused=!!previousFocus?.closest('#cats');
-  const focusContainer=section==='roadmap'?$('roadRows'):$('grid');
+  const focusContainer=section==='cabinets'?$('cabinetColumns'):section==='roadmap'?$('roadRows'):$('grid');
   const findButton=id=>id?focusContainer.querySelector('[data-model="'+CSS.escape(id)+'"]'):null;
   refreshSeason();
   showProducts();
   if(section==='roadmap') showRoadmap();
+  if(section==='cabinets') renderCabinets();
   if($('passport').open){
     const model=findModel('М-'+location.hash.slice(7));
     if(model){
@@ -336,16 +438,27 @@ function applyPositions(incoming) {
         else step.removeAttribute('aria-current');
       }
     }
-    if(opener && !opener.isConnected) opener=findButton(openerModel) || (section==='roadmap'?$('roadStage'):$('stage'));
+    if(opener && !opener.isConnected) opener=findButton(openerModel) || (section==='cabinets'?$('cabinetQuery'):section==='roadmap'?$('roadStage'):$('stage'));
   }else if(previousFocus && !previousFocus.isConnected){
     const target=categoryFocused?$('cats').querySelector('[aria-pressed=true]'):findButton(previousModel);
-    (target || (section==='roadmap'?$('roadStage'):$('stage'))).focus({preventScroll:true});
+    (target || (section==='cabinets'?$('cabinetQuery'):section==='roadmap'?$('roadStage'):$('stage'))).focus({preventScroll:true});
   }
   return true;
 }
 window.addEventListener('message',event=>{
   if(window.parent===window || event.source!==window.parent || !isPanelOrigin(event.origin)) return;
-  if(event.data?.type==='spring-2027:roadmap' && applyPositions(event.data.models)) setSourceNote('');
+  if(event.data?.type==='spring-2027:roadmap'){
+    const permissionChanged=sharedCabinetEditing !== (event.data.canEdit===true);
+    sharedCabinetEditing=event.data.canEdit===true;
+    if(applyPositions(event.data.models)) setSourceNote('');
+    if(permissionChanged && section==='cabinets') renderCabinets();
+  }
+  if(event.data?.type==='spring-2027:assignment-result' && savingCabinet && event.data.model===savingCabinet){
+    savingCabinet=null;
+    if(event.data.models) applyPositions(event.data.models);
+    if(section==='cabinets') renderCabinets();
+    showCabinetResult(event.data.message);
+  }
 });
 setSourceNote(sourceNote);
 if(publicCatalog){
