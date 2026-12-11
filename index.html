@@ -46,6 +46,7 @@ dialog{background:#fbfbf8;color:var(--ink);padding:0;border:1px solid var(--line
 .cabinet-card{padding:9px;margin:6px 0;border-radius:8px;background:#fff}.cabinet-card button[data-model]{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;width:100%;text-align:left;padding:0}.cabinet-card img{width:46px;height:53px;object-fit:contain;background:var(--fog);border-radius:5px}.cabinet-card b,.cabinet-card small{display:block}.cabinet-card b{font-weight:600;font-size:13px}.cabinet-card small{color:var(--muted);font-size:11px}
 .cabinet-card .cabinet-edit{display:flex;gap:5px;margin:7px 0 0}.cabinet-card .cabinet-edit select{flex:1;min-width:0}.cabinet-card .cabinet-edit button{white-space:nowrap;min-height:38px}.cabinet-card .cabinet-edit button:disabled{opacity:.55}.cabinet-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.cabinet-actions p{margin:0}
 @media(max-width:900px){.cabinet-columns{grid-template-columns:minmax(0,1fr)}}
+.road-path li{padding:0}.road-path li::before{display:none}.road-path button{display:flex;align-items:center;gap:7px;min-height:40px;width:100%;padding:6px 9px;text-align:left;color:inherit;font:inherit;border-radius:6px}.road-path button:enabled:hover{background:#edf0e6}.road-path button:focus-visible{outline:2px solid #536e48;outline-offset:1px}.step-check{width:13px;height:13px;flex:none;border:1px solid #87917f;border-radius:3px;display:grid;place-items:center}.road-path [aria-pressed=true] .step-check{background:#496443;border-color:#496443;color:white}.road-path [aria-pressed=true] .step-check::before{content:'✓';font-size:10px;line-height:1}.info select#passportCabinet{margin:-3px 0;min-height:34px;width:100%;background:#fff}
 </style></head>
 <body>
 <header><div class="frame top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Подбор товара</div><nav class="site-nav" aria-label="Разделы коллекции"><button id="navModels" aria-current="page">Изделия</button><button id="navRoadmap">Дорожная карта</button><button id="navCabinets">Кабинеты</button><button id="navFabrics">Ткани</button><button id="navShoot">Съёмка</button></nav></div></header>
@@ -53,7 +54,7 @@ dialog{background:#fbfbf8;color:var(--ink);padding:0;border:1px solid var(--line
 <section class="content" id="models"><h2 class="section-title">Изделия</h2><div class="toolbar"><div class="chips" id="cats" aria-label="Категории изделий"></div><div class="tools"><label class="search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.6"/><path d="M12.5 12.5 18 18"/></svg><input id="query" type="search" placeholder="Название или артикул" aria-label="Найти по названию или артикулу"></label><select id="stage" aria-label="Этап разработки"><option value="">Все этапы</option></select><select id="cabinet" aria-label="Кабинет модели"><option value="">Все кабинеты</option></select></div></div><p class="result" id="count" aria-live="polite"></p><div class="grid" id="grid"></div><div class="empty" id="noProducts" hidden><h3 id="emptyTitle"></h3><p id="emptyText"></p><button class="secondary" id="reset">Все изделия</button></div></section>
 <section class="content" id="roadmap" hidden>
 <h2 class="section-title">Дорожная карта</h2><p class="road-source" data-road-source></p>
-<div class="edit-action"><button class="action" type="button" id="roadToCabinets">Распределение по кабинетам ↗</button><div id="roadEditLink" class="edit-action"></div></div>
+<div class="edit-action"><button class="action" type="button" id="roadToCabinets">Распределение по кабинетам ↗</button></div>
 <div class="road-filters">
 <label>Кабинет<select id="roadCabinet"><option value="">Все кабинеты</option></select></label>
 <label>Этап разработки<select id="roadStage"><option value="">Все этапы</option></select></label>
@@ -102,7 +103,6 @@ let cabinetFilter = null;
 const positions = new Map(Object.entries(roadmap.models));
 const offlineEditor = window.parent===window && location.protocol==='file:';
 const storagePrefix = 'spring-2027:roadmap:v1:';
-const sharedEditor = 'https://panel.pankster.ru/assortment-development/jackets/spring-2027?view=roadmap';
 const publicCatalog = window.parent===window && location.origin==='https://mopankratov-cmyk.github.io' && location.pathname.startsWith('/vesna-2027-catalog/');
 let sourceNote = 'Этапы и кабинеты из сохранённой версии каталога.';
 function setSourceNote(text) {
@@ -129,12 +129,6 @@ function writeLocalPosition(id,current) {
   else localStorage.removeItem(storagePrefix+id);
   applyPositions({[id]:current});
 }
-function sharedEditLink(p) {
-  const url=sharedEditor+(p?'&model='+encodeURIComponent(num(p.id)):'');
-  return (offlineEditor?'<small>Для всей команды</small>':'')+'<a class="action" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Изменить этап и кабинет ↗</a>';
-}
-if(window.parent===window) $('roadEditLink').innerHTML=sharedEditLink();
-else $('roadEditLink').hidden=true;
 if(offlineEditor){
   sourceNote='Этапы и кабинеты сохраняются в этом браузере.';
   try {
@@ -143,51 +137,48 @@ if(offlineEditor){
     sourceNote='Браузер не смог прочитать локальные изменения. Показаны сохранённые в файле данные.';
   }
 }
-function attachRoadEditor(p) {
-  const action=$('passportEditLink');
-  if(window.parent!==window){
-    const button=document.createElement('button');
-    button.type='button';
-    button.className='action';
-    button.textContent='Изменить этап и кабинет';
-    button.onclick=()=>postPanelModel('spring-2027:edit-model',p);
-    action.append(button);
+function syncPassportControls(p) {
+  const editable=offlineEditor || sharedCabinetEditing;
+  const select=$('passportCabinet');
+  if(!select) return;
+  select.hidden=!editable;
+  select.disabled=!!savingCabinet;
+  select.value=cabinetOf(p) || '';
+  const statusText=$('modelBody').querySelector('[data-current-cabinet]');
+  statusText.hidden=editable;
+  for(const button of $('passportRoadmap').querySelectorAll('[data-stage-button]')){
+    const current=button.dataset.stageButton===stageOf(p);
+    button.setAttribute('aria-pressed',String(current));
+    button.disabled=!editable || !!savingCabinet;
+    if(current) button.parentElement.setAttribute('aria-current','step');
+    else button.parentElement.removeAttribute('aria-current');
+  }
+}
+function showPositionResult(message) {
+  if($('passport').open){
+    const result=$('passportSaveStatus');
+    if(result) result.textContent=message;
+  }else if(section==='cabinets') showCabinetResult(message);
+}
+function changePosition(p,field,value) {
+  if(savingCabinet || value===positions.get(p.id)?.[field]) return;
+  if(offlineEditor){
+    try {
+      writeLocalPosition(p.id,{...readLocalPosition(p.id),[field]:value});
+      cabinetDrafts.delete(p.id);
+      showPositionResult('Сохранено в этом браузере');
+    } catch { showPositionResult('Браузер не сохранил изменения.'); }
+    if($('passport').open) syncPassportControls(p);
     return;
   }
-  action.innerHTML=sharedEditLink(p);
-  if(!offlineEditor) return;
-  const form=document.createElement('form');
-  form.className='road-edit';
-  form.id='localRoadEditor';
-  form.setAttribute('aria-label','Изменить этап и кабинет на этом устройстве');
-  form.innerHTML='<label>Этап<select name="stage"></select></label><label>Кабинет<select name="cabinet"></select></label><button class="solid" type="submit">Сохранить</button><p class="edit-result" role="status" aria-live="polite"></p>';
-  const stage=form.elements.stage, cabinet=form.elements.cabinet;
-  const result=form.querySelector('.edit-result');
-  for(const entry of roadmap.stages) stage.add(new Option(entry.label,entry.id));
-  cabinet.add(new Option('Не распределено',''));
-  for(const entry of roadmap.cabinets) cabinet.add(new Option(entry.label,entry.id));
-  stage.value=stageOf(p);
-  cabinet.value=cabinetOf(p) || '';
-  let previous={stage:stage.value,cabinet:cabinet.value || null};
-  form.onchange=()=>{result.textContent='';result.removeAttribute('data-error')};
-  form.onsubmit=event=>{
-    event.preventDefault();
-    try {
-      const current=readLocalPosition(p.id);
-      if(stage.value!==previous.stage) current.stage=stage.value;
-      if((cabinet.value || null)!==previous.cabinet) current.cabinet=cabinet.value || null;
-      writeLocalPosition(p.id,current);
-      previous=current;
-      stage.value=current.stage;
-      cabinet.value=current.cabinet || '';
-      result.removeAttribute('data-error');
-      result.textContent='Сохранено на этом устройстве';
-    } catch {
-      result.setAttribute('data-error','true');
-      result.textContent='Браузер не сохранил изменения. Разрешите локальное хранение или откройте редактор для всей команды.';
-    }
-  };
-  action.before(form);
+  if(!postPanelModel('spring-2027:change-position',p,{field,before:positions.get(p.id)?.[field],value})){
+    showPositionResult('Редактор панели недоступен. Обновите страницу.');
+    return;
+  }
+  savingCabinet=p.id;
+  if(section==='cabinets') renderCabinets();
+  if($('passport').open) syncPassportControls(p);
+  showPositionResult('Сохраняем…');
 }
 function matchesCabinet(p, filter) {
   return !filter || (filter === 'unassigned' ? !cabinetOf(p) : cabinetOf(p) === filter);
@@ -228,9 +219,9 @@ function passportRoadmap(p) {
   const steps = roadmap.stages.map(s => {
     const isCurrent = stageOf(p) === s.id;
     const optional = s.id === 'rework' || s.id === 'corrections';
-    return '<li data-step="'+esc(s.id)+'"'+(isCurrent?' aria-current="step"':'')+(optional?' class="optional"':'')+'><span>'+esc(s.label)+(optional?' · при необходимости':'')+'</span></li>';
+    return '<li data-step="'+esc(s.id)+'"'+(isCurrent?' aria-current="step"':'')+(optional?' class="optional"':'')+'><button type="button" data-stage-button="'+esc(s.id)+'" aria-pressed="'+isCurrent+'"><span class="step-check" aria-hidden="true"></span>'+esc(s.label)+(optional?' · при необходимости':'')+'</button></li>';
   }).join('');
-  return '<section id="passportRoadmap"><h3 class="sub modsection">Дорожная карта</h3><p class="road-source" data-road-source>'+esc(sourceNote)+'</p><div id="passportEditLink" class="edit-action"></div><ol class="road-path" aria-label="Этапы разработки модели">'+steps+'</ol></section>';
+  return '<section id="passportRoadmap"><h3 class="sub modsection">Дорожная карта</h3><p class="road-source" data-road-source>'+esc(sourceNote)+'</p><ol class="road-path" aria-label="Этапы разработки модели">'+steps+'</ol><p id="passportSaveStatus" class="edit-result" role="status" aria-live="polite"></p></section>';
 }
 function showProducts(){
  $('cats').innerHTML='';for(const [id,title] of Object.entries(groups)){const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',String(category===id));b.innerHTML=title+' <em>'+(id==='all'?products.length:products.filter(p=>p.category===id).length)+'</em>';b.onclick=()=>{category=id;showProducts();$('cats').children[Object.keys(groups).indexOf(id)].focus()};$('cats').appendChild(b)}
@@ -285,23 +276,7 @@ function renderCabinets() {
           feedback.textContent='';
         };
         submit.onclick=()=>{
-          const cabinet=selector.value || null;
-          if(savingCabinet || cabinet===cabinetOf(p)) return;
-          if(offlineEditor){
-            try {
-              writeLocalPosition(p.id,{...readLocalPosition(p.id),cabinet});
-              cabinetDrafts.delete(p.id);
-              showCabinetResult(p.id+' · '+cabinetLabel(p)+' · сохранено в этом браузере');
-            } catch { showCabinetResult('Браузер не сохранил назначение. Откройте редактор в панели.'); }
-            return;
-          }
-          if(!postPanelModel('spring-2027:assign-cabinet',p,{before:cabinetOf(p),cabinet})){
-            showCabinetResult('Редактор панели недоступен. Обновите страницу.');
-            return;
-          }
-          savingCabinet=p.id;
-          showCabinetResult('Сохраняем назначение '+p.id+'…');
-          renderCabinets();
+          changePosition(p,'cabinet',selector.value || null);
         };
         card.append(form);
       }
@@ -340,12 +315,25 @@ function postPanelModel(type,p,fields={}){
   } catch {}
 }
 function showPassport(p){
- postPanelModel('spring-2027:model-selected',p);
  const rows=[['Модель',p.id],['Категория',individual[p.category]],['Этап',stageLabel(p)],['Кабинет',cabinetLabel(p)],['Утеплитель на весну',p.insulation],['Ткань верха',p.palette?'LIANJIE TEXTILE · артикул уточняется':(p.fabric||'Артикул ткани уточняется')]];
  if(p.reference) rows.push(['Артикул референса',p.reference]);
  $('modelBody').innerHTML='<h2 class="model-title" id="modelTitle">'+esc(p.name)+'</h2><div class="modellead"><figure class="pair"><img src="'+esc(p.pair)+'" alt="Визуальная реконструкция модели '+esc(p.id)+' спереди и сзади"><figcaption><span>Вид спереди</span><span>Вид сзади</span></figcaption></figure><div class="info"><dl>'+rows.map(([t,v])=>'<div><dt>'+esc(t)+'</dt><dd'+(t==='Этап'?' data-current-stage':t==='Кабинет'?' data-current-cabinet':'')+'>'+esc(v)+'</dd></div>').join('')+'</dl></div></div><h3 class="sub modsection">'+(p.status==='На доработку'?'Прошлогодняя модель':'Конструкция')+'</h3><p class="description">'+esc(p.description)+'</p>'+(p.status==='На доработку'?'<p class="description">По оценке команды, модель хорошо продавалась в прошлом сезоне.</p>':'')+(p.proposal?'<div class="note"><strong>Предложение на весну 2027</strong><p>'+esc(p.proposal)+'</p></div>':'')+'<h3 class="sub modsection">Детали изделия</h3><div class="details">'+p.details.map(d=>'<figure><img loading="lazy" src="'+esc(d.image)+'" alt="'+esc(d.caption)+'"><figcaption>'+esc(d.caption)+'</figcaption></figure>').join('')+'</div>'+(p.palette?'<h3 class="sub modsection">Палитра ткани верха</h3>'+swatches():'')+'<div class="dialog-actions"><a class="action" download="'+esc(p.id)+'-весна-2027.jpg" href="'+esc(p.jpg)+'">Скачать виды в JPG ↓</a><button class="action" id="printModel">Распечатать паспорт</button>'+(p.wb?'<a class="source" href="https://www.wildberries.ru/catalog/'+p.wb+'/detail.aspx" target="_blank" rel="noopener noreferrer">Исходная карточка · '+p.wb+' ↗</a>':'')+'</div>';
  $('modelBody').querySelector('.modellead').insertAdjacentHTML('afterend',passportRoadmap(p));
- attachRoadEditor(p);
+ const label=$('modelBody').querySelector('[data-current-cabinet]');
+ const cabinet=document.createElement('select');
+ cabinet.id='passportCabinet';
+ cabinet.setAttribute('aria-label','Кабинет модели');
+ for(const [id,name] of cabinetGroups) cabinet.add(new Option(name,id));
+ cabinet.onchange=()=>changePosition(p,'cabinet',cabinet.value || null);
+ const value=document.createElement('span');
+ value.dataset.currentCabinet='';
+ value.textContent=label.textContent;
+ label.removeAttribute('data-current-cabinet');
+ label.replaceChildren(value,cabinet);
+ for(const button of $('passportRoadmap').querySelectorAll('[data-stage-button]')){
+   button.onclick=()=>changePosition(p,'stage',button.dataset.stageButton);
+ }
+ syncPassportControls(p);
  if(p.sampleSpecs?.length){
    const section = document.createElement('section');
    section.className = 'info sample-specs';
@@ -442,10 +430,7 @@ function applyPositions(incoming) {
       const body=$('modelBody');
       body.querySelector('[data-current-stage]').textContent=stageLabel(model);
       body.querySelector('[data-current-cabinet]').textContent=cabinetLabel(model);
-      for(const step of body.querySelectorAll('[data-step]')){
-        if(step.dataset.step===stageOf(model)) step.setAttribute('aria-current','step');
-        else step.removeAttribute('aria-current');
-      }
+      syncPassportControls(model);
     }
     if(opener && !opener.isConnected) opener=findButton(openerModel) || (section==='cabinets'?$('cabinetQuery'):section==='roadmap'?$('roadStage'):$('stage'));
   }else if(previousFocus && !previousFocus.isConnected){
@@ -460,14 +445,18 @@ window.addEventListener('message',event=>{
     const permissionChanged=sharedCabinetEditing !== (event.data.canEdit===true);
     sharedCabinetEditing=event.data.canEdit===true;
     if(applyPositions(event.data.models)) setSourceNote('');
-    if(permissionChanged && section==='cabinets') renderCabinets();
+    if(permissionChanged){
+      if(section==='cabinets') renderCabinets();
+      if($('passport').open){const model=findModel('М-'+location.hash.slice(7));if(model) syncPassportControls(model);}
+    }
   }
   if(event.data?.type==='spring-2027:assignment-result' && savingCabinet && event.data.model===savingCabinet){
     savingCabinet=null;
     cabinetDrafts.delete(event.data.model);
     if(event.data.models) applyPositions(event.data.models);
     if(section==='cabinets') renderCabinets();
-    showCabinetResult(event.data.message);
+    if($('passport').open){const model=findModel('М-'+location.hash.slice(7));if(model) syncPassportControls(model);}
+    showPositionResult(event.data.message);
   }
 });
 setSourceNote(sourceNote);
