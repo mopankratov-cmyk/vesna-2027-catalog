@@ -97,6 +97,7 @@ const cabinetNames = new Map(roadmap.cabinets.map(c => [c.id,c.label]));
 const cabinetGroups = new Map([['','Не распределено'],...cabinetNames]);
 let sharedCabinetEditing = false;
 let savingCabinet = null;
+const cabinetDrafts = new Map();
 let cabinetFilter = null;
 const positions = new Map(Object.entries(roadmap.models));
 const offlineEditor = window.parent===window && location.protocol==='file:';
@@ -249,7 +250,8 @@ function renderCabinets() {
     const count=products.filter(p=>(cabinetOf(p) || '')===id).length;
     return '<button class="chip" type="button" data-cabinet-group="'+esc(id)+'" aria-pressed="'+(cabinetFilter===id)+'">'+esc(label)+' <small>'+count+'</small></button>';
   }).join('');
-  $('cabinetMatches').textContent=matches.length+' из '+products.length+' моделей'+(cabinetFilter!==null?' · '+cabinetGroups.get(cabinetFilter):'');
+  const shown=matches.filter(p=>cabinetFilter===null || (cabinetOf(p) || '')===cabinetFilter).length;
+  $('cabinetMatches').textContent=shown+' из '+products.length+' моделей'+(cabinetFilter!==null?' · '+cabinetGroups.get(cabinetFilter):'');
   $('cabinetColumns').replaceChildren();
   for(const [id,label] of groups){
     const models=matches.filter(p=>(cabinetOf(p) || '')===id);
@@ -272,9 +274,15 @@ function renderCabinets() {
         const selector=form.querySelector('select');
         const submit=form.querySelector('button');
         for(const [value,name] of groups) selector.add(new Option(name,value));
-        selector.value=id;
+        selector.value=cabinetDrafts.get(p.id) ?? id;
         selector.disabled=!!savingCabinet;
-        selector.onchange=()=>{submit.disabled=!!savingCabinet || selector.value===id;feedback.textContent=''};
+        submit.disabled=!!savingCabinet || selector.value===id;
+        selector.onchange=()=>{
+          if(selector.value===id) cabinetDrafts.delete(p.id);
+          else cabinetDrafts.set(p.id,selector.value);
+          submit.disabled=!!savingCabinet || selector.value===id;
+          feedback.textContent='';
+        };
         form.onsubmit=event=>{
           event.preventDefault();
           const cabinet=selector.value || null;
@@ -282,6 +290,7 @@ function renderCabinets() {
           if(offlineEditor){
             try {
               writeLocalPosition(p.id,{...readLocalPosition(p.id),cabinet});
+              cabinetDrafts.delete(p.id);
               showCabinetResult(p.id+' · '+cabinetLabel(p)+' · сохранено в этом браузере');
             } catch { showCabinetResult('Браузер не сохранил назначение. Откройте редактор в панели.'); }
             return;
@@ -455,6 +464,7 @@ window.addEventListener('message',event=>{
   }
   if(event.data?.type==='spring-2027:assignment-result' && savingCabinet && event.data.model===savingCabinet){
     savingCabinet=null;
+    cabinetDrafts.delete(event.data.model);
     if(event.data.models) applyPositions(event.data.models);
     if(section==='cabinets') renderCabinets();
     showCabinetResult(event.data.message);
